@@ -1,0 +1,4 @@
+const Expert = require("../models/Expert");
+const getExperts = async (req,res,next)=>{try{const page=Number(req.query.page)||1,limit=Number(req.query.limit)||6,search=req.query.search||"",category=req.query.category||"";const query={};if(search)query.name={$regex:search,$options:"i"};if(category)query.category=category;const experts=await Expert.find(query).select("name category experience rating price bio").skip((page-1)*limit).limit(limit).sort({createdAt:-1});const total=await Expert.countDocuments(query);res.json({success:true,page,totalPages:Math.ceil(total/limit),totalExperts:total,experts});}catch(e){next(e)}};
+const getExpertById = async (req,res,next)=>{try{const expert=await Expert.findById(req.params.id);if(!expert)return res.status(404).json({success:false,message:"Expert not found"});res.json({success:true,expert});}catch(e){next(e)}};
+module.exports={getExperts,getExpertById};
